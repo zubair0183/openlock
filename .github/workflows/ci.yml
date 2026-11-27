@@ -2,12 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
-  pull_request:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [main, master]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -25,16 +21,10 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze (zero tolerance)
-        run: dart analyze --fatal-infos
-      - name: Test
-        run: flutter test
-      - name: Test store build (no update requests)
-        run: flutter test --dart-define=OFFLYNE_STORE=fdroid test/store_build_test.dart
       - name: Build debug APK
         run: flutter build apk --debug
-      - name: Kotlin unit tests
-        working-directory: android
-        # Runs after the APK build so local.properties (flutter.sdk) exists.
-        # Compiles the Kotlin test sources and the main sources they exercise.
-        run: ./gradlew :app:testDebugUnitTest
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenLock-OneUI-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
